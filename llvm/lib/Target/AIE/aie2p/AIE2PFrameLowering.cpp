@@ -76,11 +76,8 @@ void AIE2PFrameLowering::adjustSPReg(MachineBasicBlock &MBB,
         .addImm(StackPtrIncr)
         .setMIFlag(Flag);
   } else {
-    // The sp_imm form cannot encode an offset this large. Materialize it in a
-    // modifier register and use the register form of the SP pointer add, which
-    // is the sibling of the sp_imm instruction used above. The register
-    // scavenger resolves the virtual register using the emergency slots that
-    // processFunctionBeforeFrameFinalized() reserves for large stack frames.
+    // Offsets beyond sp_imm need a modifier register. The scavenger can use
+    // the spill slots reserved by processFunctionBeforeFrameFinalized().
     MachineRegisterInfo &MRI = MBB.getParent()->getRegInfo();
     Register ModReg = MRI.createVirtualRegister(&AIE2P::eMRegClass);
     BuildMI(MBB, MBBI, DL, TII->get(AIE2P::MOVXM), ModReg)
